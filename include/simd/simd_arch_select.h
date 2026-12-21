@@ -46,7 +46,7 @@
 
 namespace md {
 
-void print_simd_type() {
+inline void print_simd_type() {
 #if defined(__x86_64__) || defined(_M_X64) || defined(_M_IX86) || defined(_M_AMD64)
 #if defined(__AVX512F__)
   std::cout << "x86 avx512...\n";

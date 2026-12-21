@@ -1,5 +1,8 @@
 # mdarray - 多维高性能SIMD向量库
 
+[批量数学函数、融合归约与水动力基准](docs/batch_math.md)
+
+
 **mdarray** 是一个**C++23**标准下、**轻量级头文件**形式、基于现代C++的多维数组计算库，通过 **SIMD指令集优化** 和 **表达式模板技术**，在元素级运算（Element-wise）场景下达到**接近手写汇编极限性能**，同时支持**python风格切片操作**与切片之间高性能计算。
 
 **mdarray** is a **C++23** based **lightweight header-only** multidimensional array computing library based on modern C++. Through **SIMD instruction set optimization** and **expression template techniques**, it achieves **near hand-written assembly performance** in element-wise operations while supporting **Python-style slicing operations** and high-performance computation on slices.

@@ -5,6 +5,8 @@
 #include "core/md_span.h"
 #include "core/md_view.h"
 #include "math/math_function.h"
+#include "math/batch_math.h"
+#include "math/fused_math.h"
 
 namespace md {
 

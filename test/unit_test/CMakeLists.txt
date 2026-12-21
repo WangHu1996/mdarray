@@ -33,3 +33,7 @@ add_mingw_link(unit_test_unary)
 add_mingw_link(unit_test_condition)
 add_mingw_link(unit_test_expression_safety)
 add_mingw_link(unit_test_reduction)
+
+add_executable(unit_test_batch_math unit_test_batch_math.cc)
+target_link_libraries(unit_test_batch_math PRIVATE mdarray::mdarray)
+add_mingw_link(unit_test_batch_math)

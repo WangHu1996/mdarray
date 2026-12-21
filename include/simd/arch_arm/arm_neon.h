@@ -25,29 +25,22 @@ struct simd<float> {
   static inline void storeu(float* p, const_ref_type v) { vst1q_f32(p, v); }
 
   // ==================== 掩码读写 ====================
+  // NEON has no fault-suppressing masked loads. A slice can end at a page boundary.
   static inline type mask_load(const float* p, const size_t& remaining) {
-    static const uint32_t mask_pattern[4] = {0, 0, 0, 0};
-    uint32x4_t mask = vcltq_u32(vld1q_u32(mask_pattern), vdupq_n_u32(remaining));
-    return vreinterpretq_f32_u32(vandq_u32(vreinterpretq_u32_f32(vld1q_f32(p)), mask));
+    float lanes[pack_size]{};
+    for (size_t i = 0; i < remaining && i < pack_size; ++i) lanes[i] = p[i];
+    return loadu(lanes);
   }
   static inline void mask_store(float* p, const size_t& remaining, const_ref_type v) {
-    static const uint32_t mask_pattern[4] = {0, 0, 0, 0};
-    uint32x4_t mask = vcltq_u32(vld1q_u32(mask_pattern), vdupq_n_u32(remaining));
-    float32x4_t old_val = vld1q_f32(p);
-    float32x4_t new_val = vbslq_f32(mask, v, old_val);
-    vst1q_f32(p, new_val);
+    float lanes[pack_size];
+    storeu(lanes, v);
+    for (size_t i = 0; i < remaining && i < pack_size; ++i) p[i] = lanes[i];
   }
   static inline type mask_loadu(const float* p, const size_t& remaining) {
-    static const uint32_t mask_pattern[4] = {0, 0, 0, 0};
-    uint32x4_t mask = vcltq_u32(vld1q_u32(mask_pattern), vdupq_n_u32(remaining));
-    return vreinterpretq_f32_u32(vandq_u32(vreinterpretq_u32_f32(vld1q_f32(p)), mask));
+    return mask_load(p, remaining);
   }
   static inline void mask_storeu(float* p, const size_t& remaining, const_ref_type v) {
-    static const uint32_t mask_pattern[4] = {0, 0, 0, 0};
-    uint32x4_t mask = vcltq_u32(vld1q_u32(mask_pattern), vdupq_n_u32(remaining));
-    float32x4_t old_val = vld1q_f32(p);
-    float32x4_t new_val = vbslq_f32(mask, v, old_val);
-    vst1q_f32(p, new_val);
+    mask_store(p, remaining, v);
   }
 
   // ==================== 四则运算 ====================
@@ -55,9 +48,7 @@ struct simd<float> {
   static inline type sub(const_ref_type a, const_ref_type b) { return vsubq_f32(a, b); }
   static inline type mul(const_ref_type a, const_ref_type b) { return vmulq_f32(a, b); }
   static inline type div(const_ref_type a, const_ref_type b) {
-    type recp = vrecpeq_f32(b);
-    recp = vmulq_f32(vrecpsq_f32(b, recp), recp);
-    return vmulq_f32(a, recp);
+    return vdivq_f32(a, b);
   }
 };
 
@@ -80,29 +71,22 @@ struct simd<double> {
   static inline void storeu(double* p, const_ref_type v) { vst1q_f64(p, v); }
 
   // ==================== 掩码读写 ====================
+  // NEON has no fault-suppressing masked loads. A slice can end at a page boundary.
   static inline type mask_load(const double* p, const size_t& remaining) {
-    static const uint64_t mask_pattern[2] = {0, 0};
-    uint64x2_t mask = vcltq_u64(vld1q_u64(mask_pattern), vdupq_n_u64(remaining));
-    return vreinterpretq_f64_u64(vandq_u64(vreinterpretq_u64_f64(vld1q_f64(p)), mask));
+    double lanes[pack_size]{};
+    for (size_t i = 0; i < remaining && i < pack_size; ++i) lanes[i] = p[i];
+    return loadu(lanes);
   }
   static inline void mask_store(double* p, const size_t& remaining, const_ref_type v) {
-    static const uint64_t mask_pattern[2] = {0, 0};
-    uint64x2_t mask = vcltq_u64(vld1q_u64(mask_pattern), vdupq_n_u64(remaining));
-    float64x2_t old_val = vld1q_f64(p);
-    float64x2_t new_val = vbslq_f64(mask, v, old_val);
-    vst1q_f64(p, new_val);
+    double lanes[pack_size];
+    storeu(lanes, v);
+    for (size_t i = 0; i < remaining && i < pack_size; ++i) p[i] = lanes[i];
   }
   static inline type mask_loadu(const double* p, const size_t& remaining) {
-    static const uint64_t mask_pattern[2] = {0, 0};
-    uint64x2_t mask = vcltq_u64(vld1q_u64(mask_pattern), vdupq_n_u64(remaining));
-    return vreinterpretq_f64_u64(vandq_u64(vreinterpretq_u64_f64(vld1q_f64(p)), mask));
+    return mask_load(p, remaining);
   }
   static inline void mask_storeu(double* p, const size_t& remaining, const_ref_type v) {
-    static const uint64_t mask_pattern[2] = {0, 0};
-    uint64x2_t mask = vcltq_u64(vld1q_u64(mask_pattern), vdupq_n_u64(remaining));
-    float64x2_t old_val = vld1q_f64(p);
-    float64x2_t new_val = vbslq_f64(mask, v, old_val);
-    vst1q_f64(p, new_val);
+    mask_store(p, remaining, v);
   }
 
   // ==================== 四则运算 ====================
@@ -110,9 +94,7 @@ struct simd<double> {
   static inline type sub(const_ref_type a, const_ref_type b) { return vsubq_f64(a, b); }
   static inline type mul(const_ref_type a, const_ref_type b) { return vmulq_f64(a, b); }
   static inline type div(const_ref_type a, const_ref_type b) {
-    type recp = vrecpeq_f64(b);
-    recp = vmulq_f64(vrecpsq_f64(b, recp), recp);
-    return vmulq_f64(a, recp);
+    return vdivq_f64(a, b);
   }
 };
 

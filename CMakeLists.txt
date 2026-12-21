@@ -30,6 +30,20 @@ target_include_directories(mdarray
 )
 
 # 编译开关
+option(MDARRAY_USE_MKL "Expose the optional sequential oneMKL VML batch backend" OFF)
+if(MDARRAY_USE_MKL)
+    set(MKL_THREADING sequential)
+    find_package(MKL CONFIG REQUIRED)
+    target_link_libraries(mdarray INTERFACE MKL::MKL)
+    target_compile_definitions(mdarray INTERFACE MDARRAY_USE_MKL=1)
+endif()
+
+option(BUILD_MD_WAVE_BENCHMARK "Build the standalone spectral math benchmark" OFF)
+if(BUILD_MD_WAVE_BENCHMARK)
+    add_executable(benchmark_wave_math test/benchmark/wave_math.cc)
+    target_link_libraries(benchmark_wave_math PRIVATE mdarray::mdarray)
+endif()
+
 option(BUILD_MD_DEMO "" ON)
 option(BUILD_MD_UTEST "" ON)
 option(BUILD_MD_BENCHMARK "" ON)
@@ -40,7 +54,14 @@ if(BUILD_MD_DEMO)
 endif()
 
 if(BUILD_MD_UTEST)
+    enable_testing()
     add_subdirectory(test/unit_test)
+    get_property(md_tests DIRECTORY test/unit_test PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(md_test IN LISTS md_tests)
+        if(md_test MATCHES "^unit_test_")
+            add_test(NAME ${md_test} COMMAND ${md_test})
+        endif()
+    endforeach()
 endif()
 
 if(BUILD_MD_BENCHMARK)
